@@ -25,9 +25,15 @@
 						}
 					},
 					"sink": {
-						"type": "SqlServerSink",
-						"writeBehavior": "insert",
-						"sqlWriterUseTableLock": false
+						"type": "DelimitedTextSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "DelimitedTextWriteSettings",
+							"quoteAllText": true,
+							"fileExtension": ".txt"
+						}
 					},
 					"enableStaging": false
 				},
@@ -39,7 +45,7 @@
 				],
 				"outputs": [
 					{
-						"referenceName": "SqlServer_AllTables_Copy",
+						"referenceName": "ds_csv_restapi",
 						"type": "DatasetReference"
 					}
 				]
