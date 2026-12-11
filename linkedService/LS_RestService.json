@@ -1,0 +1,13 @@
+{
+	"name": "LS_RestService",
+	"properties": {
+		"description": "linked service connection to REST API for ADF",
+		"annotations": [],
+		"type": "RestService",
+		"typeProperties": {
+			"url": "https://api.coingecko.com/api/v3/",
+			"enableServerCertificateValidation": true,
+			"authenticationType": "Anonymous"
+		}
+	}
+}
