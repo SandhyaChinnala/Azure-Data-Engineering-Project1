@@ -1,0 +1,19 @@
+{
+	"name": "ds_restdata_Json",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "coins_@{formatDateTime(utcnow(), 'HHmmss')}.json",
+				"folderPath": "@{formatDateTime(utcnow(), 'yyyy/MM/dd')}"
+			}
+		},
+		"schema": {}
+	}
+}
