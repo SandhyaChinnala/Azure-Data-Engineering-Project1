@@ -10,8 +10,14 @@
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobFSLocation",
-				"fileName": "coins_@{formatDateTime(utcnow(), 'HHmmss')}.json",
-				"folderPath": "@{formatDateTime(utcnow(), 'yyyy/MM/dd')}"
+				"fileName": {
+					"value": "@concat('coins_', formatDateTime(utcnow(), 'HHmmss'), '.json')",
+					"type": "Expression"
+				},
+				"folderPath": {
+					"value": "@concat('crypto-bronze/', formatDateTime(utcnow(), 'yyyy/MM/dd'))",
+					"type": "Expression"
+				}
 			}
 		},
 		"schema": {}
