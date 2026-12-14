@@ -1,0 +1,26 @@
+{
+	"name": "REST_API_Schd_trigger",
+	"properties": {
+		"description": "this is a scheduled trigger to run this rest api pipeline for every 30 mins for 2 hours.",
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "RESTAPI_pipeline_ade_project2",
+					"type": "PipelineReference"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Minute",
+				"interval": 30,
+				"startTime": "2026-12-14T07:18:00",
+				"endTime": "2026-12-14T09:18:00",
+				"timeZone": "India Standard Time"
+			}
+		}
+	}
+}
