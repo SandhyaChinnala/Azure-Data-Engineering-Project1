@@ -22,6 +22,9 @@
 		},
 		"LS_PW_AzureKeyVault1_properties_typeProperties_baseUrl": {
 			"value": "https://key-vault-ade-project1.vault.azure.net/"
+		},
+		"LS_RestService_properties_typeProperties_url": {
+			"value": "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1"
 		}
 	}
 }
