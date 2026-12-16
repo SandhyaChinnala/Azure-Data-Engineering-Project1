@@ -705,8 +705,8 @@
 					"recurrence": {
 						"frequency": "Minute",
 						"interval": 15,
-						"startTime": "2026-12-16T07:18:00",
-						"endTime": "2026-12-16T11:00:00",
+						"startTime": "2026-12-17T21:15:00",
+						"endTime": "2026-12-17T22:00:00",
 						"timeZone": "India Standard Time"
 					}
 				}
