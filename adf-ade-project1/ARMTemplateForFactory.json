@@ -706,7 +706,7 @@
 						"frequency": "Minute",
 						"interval": 15,
 						"startTime": "2026-12-16T21:25:00",
-						"endTime": "2026-12-17T22:10:00",
+						"endTime": "2026-12-17T10:10:00",
 						"timeZone": "India Standard Time"
 					}
 				}
