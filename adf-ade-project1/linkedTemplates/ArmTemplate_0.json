@@ -612,6 +612,34 @@
 								}
 							]
 						}
+					},
+					{
+						"name": "AW_Job",
+						"description": "this is a job activity almost same as databricks notebook activity that runs code for creating tables & writing back as parquet/delta in databricks",
+						"type": "DatabricksJob",
+						"dependsOn": [
+							{
+								"activity": "ForEach Schema Table",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"jobId": "349700419972987"
+						},
+						"linkedServiceName": {
+							"referenceName": "LS_AzureDatabricks",
+							"type": "LinkedServiceReference"
+						}
 					}
 				],
 				"policy": {
@@ -621,6 +649,7 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/SQLServer_DB_Tables')]",
+				"[concat(variables('factoryId'), '/linkedServices/LS_AzureDatabricks')]",
 				"[concat(variables('factoryId'), '/datasets/SqlServer_AllTables_Copy')]",
 				"[concat(variables('factoryId'), '/datasets/AllTables_from_OnPrem_Parquet')]"
 			]
