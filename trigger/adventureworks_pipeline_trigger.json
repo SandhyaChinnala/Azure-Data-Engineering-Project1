@@ -1,0 +1,25 @@
+{
+	"name": "adventureworks_pipeline_trigger",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "copy-all-tables-onprem-pl",
+					"type": "PipelineReference"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Hour",
+				"interval": 24,
+				"startTime": "2026-12-19T23:20:00",
+				"endTime": "2026-12-20T23:58:00",
+				"timeZone": "India Standard Time"
+			}
+		}
+	}
+}
