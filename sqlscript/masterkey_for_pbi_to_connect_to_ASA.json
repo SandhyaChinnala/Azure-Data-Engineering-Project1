@@ -1,0 +1,17 @@
+{
+	"name": "masterkey_for_pbi_to_connect_to_ASA",
+	"properties": {
+		"content": {
+			"query": "USE AW_gold_sql_db;\nGO\n\n-- 1. Create a master key (required once per database)\nCREATE MASTER KEY ENCRYPTION BY PASSWORD = 'Srujinikha@054';\nGO\n\n-- 2. Create a database scoped credential using your Synapse Managed Identity\nCREATE DATABASE SCOPED CREDENTIAL [SynapseManagedIdentity]\nWITH IDENTITY = 'Managed Identity';\nGO",
+			"metadata": {
+				"language": "sql"
+			},
+			"currentConnection": {
+				"databaseName": "AW_gold_sql_db",
+				"poolName": "Built-in"
+			},
+			"resultLimit": 5000
+		},
+		"type": "SqlQuery"
+	}
+}
