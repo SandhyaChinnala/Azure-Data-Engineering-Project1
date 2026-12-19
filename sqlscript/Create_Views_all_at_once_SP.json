@@ -1,0 +1,18 @@
+{
+	"name": "Create_Views_all_at_once_SP",
+	"properties": {
+		"description": "this is a stored procedure sql script to create all views from adventure works gold container tables",
+		"content": {
+			"query": "USE AW_gold_sql_db;\nGO\n\nCREATE OR ALTER PROC CreateSQLServerlessView_gold @ViewName NVARCHAR(100)\nAS\nBEGIN\n\nDECLARE @statement VARCHAR(MAX)\n    SET @statement = N'Create or Alter View'+  @ViewName + 'As\n    Select *\n    from \n    OpenRowSet(\n        BULK  ''https://adlsgen2adeproject1.dfs.core.windows.net/gold/SalesLT/' + @ViewName + '/'',\n        FORMAT = ''DELTA''\n    ) as [result]\n'\n\nEXEC (@statement)\n\nEND\nGO\n",
+			"metadata": {
+				"language": "sql"
+			},
+			"currentConnection": {
+				"databaseName": "AW_gold_sql_db",
+				"poolName": "Built-in"
+			},
+			"resultLimit": 5000
+		},
+		"type": "SqlQuery"
+	}
+}

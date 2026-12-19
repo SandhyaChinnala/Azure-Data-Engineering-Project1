@@ -1,0 +1,17 @@
+{
+	"name": "bookings_view_script",
+	"properties": {
+		"content": {
+			"query": "SELECT TOP (100) [SOKey]\n,[SONum]\n,[RevisionNumber]\n,[SOLnKey]\n,[SODate]\n,[ShipDate]\n,[DueDate]\n,[OrdStatus]\n,[CustomerKey]\n,[CompanyName]\n,[CustName]\n,[CustomerRegion]\n,[SalesPerson]\n,[OrdCategory]\n,[ProductName]\n,[ProductKey]\n,[ProductCategory]\n,[BillToKey]\n,[BillingRegion]\n,[ShipToKey]\n,[ShippingRegion]\n,[PONum]\n,[ShipMethod]\n,[OrdTotal]\n,[TaxAmt]\n,[FreightAmt]\n,[TotalDue]\n,[StandardCost]\n,[OrdLnQty]\n,[UnitPrice]\n,[UnitDiscountPrice]\n,[BookingCost]\n,[BookingVal]\n,[MarginAmount]\n,[OrdUpDatedDt]\n,[LnUpdatedDt]\n,[CreatedDt]\n,[UpdatedDt]\n FROM [dbo].[Bookings_View]",
+			"metadata": {
+				"language": "sql"
+			},
+			"currentConnection": {
+				"databaseName": "AW_gold_sql_db",
+				"poolName": "Built-in"
+			},
+			"resultLimit": 5000
+		},
+		"type": "SqlQuery"
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"name": "SQL script 2",
+	"properties": {
+		"content": {
+			"query": "CREATE VIEW Bookings_View AS\nSELECT\n    *\nFROM\n    OPENROWSET(\n        BULK 'https://adlsgen2adeproject1.dfs.core.windows.net/gold/SalesLT/Bookings/',\n        FORMAT = 'DELTA'\n    ) AS [result]\n--WHERE sokey = '71784'",
+			"metadata": {
+				"language": "sql"
+			},
+			"currentConnection": {
+				"databaseName": "AW_gold_sql_db",
+				"poolName": "Built-in"
+			},
+			"resultLimit": 5000
+		},
+		"type": "SqlQuery"
+	}
+}
