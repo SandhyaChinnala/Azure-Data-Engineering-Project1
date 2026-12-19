@@ -1147,7 +1147,7 @@
 			"properties": {
 				"description": "this is a stored procedure sql script to create all views from adventure works gold container tables",
 				"content": {
-					"query": "USE AW_gold_sql_db;\nGO\n\nCREATE OR ALTER PROC CreateSQLServerlessView_gold @ViewName NVARCHAR(100)\nAS\nBEGIN\n\nDECLARE @statement VARCHAR(MAX)\n    SET @statement = N'Create or Alter View'+  @ViewName + 'As\n    Select *\n    from \n    OpenRowSet(\n        BULK  ''https://adlsgen2adeproject1.dfs.core.windows.net/gold/SalesLT/' + @ViewName + '/'',\n        FORMAT = ''DELTA''\n    ) as [result]\n'\n\nEXEC (@statement)\n\nEND\nGO\n",
+					"query": "USE AW_gold_sql_db\nGO\n\n-- 1. Create an external data source pointing to your gold container\nCREATE EXTERNAL DATA SOURCE [GoldADLS]\nWITH (\n    LOCATION = 'https://adlsgen2adeproject1.dfs.core.windows.net/gold/',\n    CREDENTIAL = [SynapseManagedIdentity]\n);\nGO\n\n-- 2. Update your stored procedure to use DATA_SOURCE = 'GoldADLS'\nCREATE OR ALTER PROC CreateSQLServerlessView_gold \n    @ViewName NVARCHAR(100)\nAS\nBEGIN\n\n    DECLARE @statement VARCHAR(MAX)\n        SET @statement = N'Create or Alter View '+  QUOTENAME(@ViewName) + N' As\n        Select *\n        from \n        OpenRowSet(            \n            BULK ''SalesLT/' + @ViewName + N'/'',\n            DATA_SOURCE = ''GoldADLS'',\n            FORMAT = ''DELTA''\n        ) as [result];\n    ';\n\n    EXEC (@statement)\n\nEND\nGO\n",
 					"metadata": {
 						"language": "sql"
 					},
@@ -1188,6 +1188,26 @@
 			"properties": {
 				"content": {
 					"query": "SELECT TOP (100) [SOKey]\n,[SONum]\n,[RevisionNumber]\n,[SOLnKey]\n,[SODate]\n,[ShipDate]\n,[DueDate]\n,[OrdStatus]\n,[CustomerKey]\n,[CompanyName]\n,[CustName]\n,[CustomerRegion]\n,[SalesPerson]\n,[OrdCategory]\n,[ProductName]\n,[ProductKey]\n,[ProductCategory]\n,[BillToKey]\n,[BillingRegion]\n,[ShipToKey]\n,[ShippingRegion]\n,[PONum]\n,[ShipMethod]\n,[OrdTotal]\n,[TaxAmt]\n,[FreightAmt]\n,[TotalDue]\n,[StandardCost]\n,[OrdLnQty]\n,[UnitPrice]\n,[UnitDiscountPrice]\n,[BookingCost]\n,[BookingVal]\n,[MarginAmount]\n,[OrdUpDatedDt]\n,[LnUpdatedDt]\n,[CreatedDt]\n,[UpdatedDt]\n FROM [dbo].[Bookings_View]",
+					"metadata": {
+						"language": "sql"
+					},
+					"currentConnection": {
+						"databaseName": "AW_gold_sql_db",
+						"poolName": "Built-in"
+					},
+					"resultLimit": 5000
+				},
+				"type": "SqlQuery"
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('workspaceName'), '/masterkey_for_pbi_to_connect_to_ASA')]",
+			"type": "Microsoft.Synapse/workspaces/sqlscripts",
+			"apiVersion": "2019-06-01-preview",
+			"properties": {
+				"content": {
+					"query": "USE AW_gold_sql_db;\nGO\n\n-- 1. Create a master key (required once per database)\nCREATE MASTER KEY ENCRYPTION BY PASSWORD = 'Srujinikha@054';\nGO\n\n-- 2. Create a database scoped credential using your Synapse Managed Identity\nCREATE DATABASE SCOPED CREDENTIAL [SynapseManagedIdentity]\nWITH IDENTITY = 'Managed Identity';\nGO",
 					"metadata": {
 						"language": "sql"
 					},
