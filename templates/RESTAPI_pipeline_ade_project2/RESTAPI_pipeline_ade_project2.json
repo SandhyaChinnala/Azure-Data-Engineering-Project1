@@ -1,0 +1,212 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name"
+		},
+		"LS_AzureDatabricks": {
+			"type": "string"
+		},
+		"LS_RestService": {
+			"type": "string"
+		},
+		"LS_ADLS": {
+			"type": "string"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/RESTAPI_pipeline_ade_project2')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Copy REST API data",
+						"type": "Copy",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "RestSource",
+								"httpRequestTimeout": "00:01:40",
+								"requestInterval": "00.00:00:00.010",
+								"requestMethod": "GET",
+								"paginationRules": {
+									"supportRFC5988": "true"
+								}
+							},
+							"sink": {
+								"type": "JsonSink",
+								"storeSettings": {
+									"type": "AzureBlobFSWriteSettings"
+								},
+								"formatSettings": {
+									"type": "JsonWriteSettings"
+								}
+							},
+							"enableStaging": false
+						},
+						"inputs": [
+							{
+								"referenceName": "ds_RestResource",
+								"type": "DatasetReference"
+							}
+						],
+						"outputs": [
+							{
+								"referenceName": "ds_restdata_Json",
+								"type": "DatasetReference"
+							}
+						]
+					},
+					{
+						"name": "crypto_databricks_job_tasks",
+						"type": "DatabricksJob",
+						"dependsOn": [
+							{
+								"activity": "Copy REST API data",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"jobId": "648976161111947"
+						},
+						"linkedServiceName": {
+							"referenceName": "[parameters('LS_AzureDatabricks')]",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "Notify_Success",
+						"description": "when this pipeline is sucess, then we can get mail that says Pipeline is success",
+						"type": "WebActivity",
+						"dependsOn": [
+							{
+								"activity": "crypto_databricks_job_tasks",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"method": "POST",
+							"url": "https://prod-09.southindia.logic.azure.com:443/workflows/54820850e780414da4b0c91f2ea57a82/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=IQeZ93RlwgO1LMTSukPuU6YTkX_YPRRewX4FkJ3im7s",
+							"body": {
+								"value": "{\n    \"Pipeline\" : \"@{pipeline().Pipeline}\",\n    \"status\": \"Succeeded\",\n    \"RunId\" : \"@{pipeline().RunId}\",\n    \"message\": \"Streaming Data got loaded, Databricks Jobs completed successfully.\"\n}",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "Notify_Failure",
+						"description": "when this pipeline got for some reason, we can get mail that says pipeline is failed",
+						"type": "WebActivity",
+						"dependsOn": [
+							{
+								"activity": "crypto_databricks_job_tasks",
+								"dependencyConditions": [
+									"Failed"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"method": "POST",
+							"url": "https://prod-09.southindia.logic.azure.com:443/workflows/54820850e780414da4b0c91f2ea57a82/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=IQeZ93RlwgO1LMTSukPuU6YTkX_YPRRewX4FkJ3im7s",
+							"body": {
+								"value": "{\n    \"PipleLine\" : \"@{pipeline().Pipeline}\",\n    \"status\" : \"Failed\",\n    \"RunId\" : \"@{pipeline().RunId}\",\n    \"message\" : \"Pipeline failed. Check ADF Monitor for Run ID @{pipeline().RunId}.\"\n}",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/ds_RestResource')]",
+				"[concat(variables('factoryId'), '/datasets/ds_restdata_Json')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_RestResource')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "[parameters('LS_RestService')]",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "RestResource",
+				"schema": []
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_restdata_Json')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "[parameters('LS_ADLS')]",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "Json",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"fileName": {
+							"value": "@concat('coins_', formatDateTime(utcnow(), 'HHmmss'), '.json')",
+							"type": "Expression"
+						},
+						"folderPath": {
+							"value": "@concat('crypto-bronze/', formatDateTime(utcnow(), 'yyyy/MM/dd'))",
+							"type": "Expression"
+						}
+					}
+				},
+				"schema": {}
+			},
+			"dependsOn": []
+		}
+	]
+}
