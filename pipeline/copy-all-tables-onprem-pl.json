@@ -141,6 +141,62 @@
 					"referenceName": "LS_AzureDatabricks",
 					"type": "LinkedServiceReference"
 				}
+			},
+			{
+				"name": "notify_success",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "AW_Job",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-09.southindia.logic.azure.com:443/workflows/54820850e780414da4b0c91f2ea57a82/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=IQeZ93RlwgO1LMTSukPuU6YTkX_YPRRewX4FkJ3im7s",
+					"body": {
+						"value": "{\n    \"Pipeline\" : \"@{pipeline().Pipeline}\",\n    \"Status\" : \"Succeeded\",\n    \"RunId\" : \"@{pipeline().RunId}\",\n    \"message\" : \"Daily incremental load and Databricks table creation completed.\"\n}",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "notify_failure",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "AW_Job",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-09.southindia.logic.azure.com:443/workflows/54820850e780414da4b0c91f2ea57a82/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=IQeZ93RlwgO1LMTSukPuU6YTkX_YPRRewX4FkJ3im7s",
+					"body": {
+						"value": "{\n    \"Pipeline\" : \"@{pipeline().Pipeline}\",\n    \"Status\" : \"failed\",\n    \"RunId\" : \"@{pipeline().RunId}\",\n    \"message\" : \"Pipeline Failed. Check ADF Monitor for Run ID @{pipeline().RunId}.\"\n}",
+						"type": "Expression"
+					}
+				}
 			}
 		],
 		"annotations": []
