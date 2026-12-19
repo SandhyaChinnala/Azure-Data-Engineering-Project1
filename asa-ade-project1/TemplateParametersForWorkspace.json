@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"workspaceName": {
+			"value": "asa-ade-project1"
+		},
+		"LS_ADLS_accountKey": {
+			"value": ""
+		},
+		"asa-ade-project1-WorkspaceDefaultSqlServer_connectionString": {
+			"value": "Integrated Security=False;Encrypt=True;Connection Timeout=30;Data Source=tcp:asa-ade-project1.sql.azuresynapse.net,1433;Initial Catalog=@{linkedService().DBName}"
+		},
+		"LS_ADLS_properties_typeProperties_url": {
+			"value": "https://adlsgen2adeproject1.dfs.core.windows.net/"
+		},
+		"LS_OnPrem_SqlServer_properties_typeProperties_server": {
+			"value": "Sandhya\\SQLEXPRESS2025"
+		},
+		"LS_OnPrem_SqlServer_properties_typeProperties_database": {
+			"value": "AdventureWorksLT2025"
+		},
+		"LS_OnPrem_SqlServer_properties_typeProperties_userName": {
+			"value": "srch"
+		},
+		"LS_PW_AzureKeyVault1_properties_typeProperties_baseUrl": {
+			"value": "https://key-vault-ade-project1.vault.azure.net/"
+		},
+		"LS_RestService_properties_typeProperties_url": {
+			"value": "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1"
+		},
+		"asa-ade-project1-WorkspaceDefaultStorage_properties_typeProperties_url": {
+			"value": "https://adlsgen2adeproject1.dfs.core.windows.net"
+		},
+		"serverlessSQLdb_ASA_properties_typeProperties_server": {
+			"value": "asa-ade-project1-ondemand.sql.azuresynapse.net"
+		},
+		"serverlessSQLdb_ASA_properties_typeProperties_database": {
+			"value": "AW_gold_sql_db"
+		}
+	}
+}
