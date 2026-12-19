@@ -3,7 +3,7 @@
 	"properties": {
 		"description": "this is a stored procedure sql script to create all views from adventure works gold container tables",
 		"content": {
-			"query": "USE AW_gold_sql_db\nGO\n\nCREATE OR ALTER PROC CreateSQLServerlessView_gold \n    @ViewName NVARCHAR(100)\nAS\nBEGIN\n\n    DECLARE @statement VARCHAR(MAX)\n        SET @statement = N'Create or Alter View '+  QUOTENAME(@ViewName) + N' As\n        Select *\n        from \n        OpenRowSet(\n            BULK  ''https://adlsgen2adeproject1.dfs.core.windows.net/gold/SalesLT/' + @ViewName + '/'',\n            FORMAT = ''DELTA''\n        ) as [result];\n    ';\n\n    EXEC (@statement)\n\nEND\nGO\n",
+			"query": "USE AW_gold_sql_db\nGO\n\n-- 1. Create an external data source pointing to your gold container\nCREATE EXTERNAL DATA SOURCE [GoldADLS]\nWITH (\n    LOCATION = 'https://adlsgen2adeproject1.dfs.core.windows.net/gold/',\n    CREDENTIAL = [SynapseManagedIdentity]\n);\nGO\n\n-- 2. Update your stored procedure to use DATA_SOURCE = 'GoldADLS'\nCREATE OR ALTER PROC CreateSQLServerlessView_gold \n    @ViewName NVARCHAR(100)\nAS\nBEGIN\n\n    DECLARE @statement VARCHAR(MAX)\n        SET @statement = N'Create or Alter View '+  QUOTENAME(@ViewName) + N' As\n        Select *\n        from \n        OpenRowSet(            \n            BULK ''SalesLT/' + @ViewName + N'/'',\n            DATA_SOURCE = ''GoldADLS'',\n            FORMAT = ''DELTA''\n        ) as [result];\n    ';\n\n    EXEC (@statement)\n\nEND\nGO\n",
 			"metadata": {
 				"language": "sql"
 			},
